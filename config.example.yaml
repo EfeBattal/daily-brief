@@ -1,0 +1,23 @@
+# Copy to config.yaml and edit. config.yaml is gitignored.
+
+profile:
+  interests: >
+    Embedded systems and microcontrollers, AI/ML and LLM tooling,
+    startups, game development, Canadian tech news. Less interested
+    in celebrity news and crypto price speculation.
+
+feeds:
+  - name: Hacker News
+    url: https://hnrss.org/frontpage?points=100
+  - name: Ars Technica
+    url: https://feeds.arstechnica.com/arstechnica/index
+  - name: CBC Top Stories
+    url: https://www.cbc.ca/webfeed/rss/rss-topstories
+
+digest:
+  maxStories: 12
+  targetWords: 3000
+  lookbackHours: 24
+
+delivery:
+  channel: stdout
