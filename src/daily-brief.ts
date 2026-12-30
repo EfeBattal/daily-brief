@@ -1,0 +1,34 @@
+import type { Config } from "./config.js";
+import { describeArticles } from "./describe/index.js";
+import { loadFeeds } from "./feeds/index.js";
+import type { FetchText } from "./http.js";
+import type { ScoreArticles } from "./rank/claude.js";
+import { rankArticles } from "./rank/index.js";
+import { renderDigest } from "./render/index.js";
+import type { Deliverer } from "./types.js";
+
+/** Everything the pipeline needs from the outside world. */
+export interface Dependencies {
+    fetchText: FetchText;
+    scoreArticles: ScoreArticles;
+    deliverer: Deliverer;
+    now: Date;
+}
+
+/** Collect, rank, describe, render and deliver one digest. */
+export async function runDailyBrief(
+    { feeds, digest }: Config,
+    { fetchText, scoreArticles, deliverer, now }: Dependencies,
+): Promise<void> {
+    const { articles, failedFeeds } = await loadFeeds(feeds, digest.lookbackHours, now, fetchText);
+    if (articles.length === 0) {
+        console.warn("[main] No new stories, so there is no digest today");
+        return;
+    }
+
+    const ranking = await rankArticles(articles, digest.maxStories, scoreArticles);
+    const described = await describeArticles(ranking.articles, fetchText);
+    const content = { ranking: { ...ranking, articles: described }, failedFeeds };
+    await deliverer.deliver(renderDigest({ ...content, now, timezone: digest.timezone }));
+    console.log(`[main] Delivered ${described.length} stories via ${deliverer.name}`);
+}

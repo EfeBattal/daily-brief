@@ -3,7 +3,8 @@
   "version": "0.1.0",
   "description": "AI-powered daily news agent: fetches, ranks, and summarizes news into a personalized briefing.",
   "scripts": {
-    "dev": "tsx --env-file-if-exists=.env src/index.ts",
+    "start": "tsx --env-file-if-exists=.env src/index.ts",
+    "preview": "tsx --env-file-if-exists=.env src/index.ts --preview",
     "typecheck": "tsc",
     "lint": "biome check .",
     "format": "biome check --write .",

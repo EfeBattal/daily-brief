@@ -1,12 +1,13 @@
-# Copy to config.yaml and edit. config.yaml is gitignored.
+# Everything that shapes the digest. Secrets and the recipient come from the environment.
 
 profile:
-    # Write this the way you would brief a human editor.
+    # Write this the way you would brief a human editor. Claude ranks stories against it.
     interests: >
         Embedded systems and microcontrollers, AI/ML and LLM tooling,
         startups, game development, Canadian tech news. Less interested
         in celebrity news and crypto price speculation.
 
+# Any RSS or Atom feed. When two feeds carry the same link, the one listed first wins.
 feeds:
     - name: Hacker News
       url: https://hnrss.org/frontpage?points=100
@@ -16,6 +17,8 @@ feeds:
 digest:
     maxStories: 12
     lookbackHours: 24
+    timezone: America/Winnipeg
 
 delivery:
-    channel: stdout
+    channel: email
+    from: Daily Brief <onboarding@resend.dev>

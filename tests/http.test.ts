@@ -1,7 +1,7 @@
 import { createServer, type RequestListener, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
-import { afterEach, describe, expect, it, vi } from "vitest";
-import { fetchText, withRetry } from "../src/http.js";
+import { afterEach, describe, expect, it } from "vitest";
+import { fetchText } from "../src/http.js";
 
 const LIMITS = { timeoutMs: 2_000, maxBytes: 1_000 };
 
@@ -60,23 +60,5 @@ describe("fetchText", () => {
 
         await expect(fetchText(url, { ...LIMITS, timeoutMs: 50 })).rejects.toThrow(/timeout/);
         await closed.promise;
-    });
-});
-
-describe("withRetry", () => {
-    const options = { attempts: 3, delayMs: 0 };
-
-    it("returns the first success", async () => {
-        const operation = vi.fn().mockRejectedValueOnce(new Error("once")).mockResolvedValue("ok");
-
-        await expect(withRetry(operation, options)).resolves.toBe("ok");
-        expect(operation).toHaveBeenCalledTimes(2);
-    });
-
-    it("throws the last error once the attempts run out", async () => {
-        const operation = vi.fn().mockRejectedValue(new Error("still down"));
-
-        await expect(withRetry(operation, options)).rejects.toThrow("still down");
-        expect(operation).toHaveBeenCalledTimes(3);
     });
 });

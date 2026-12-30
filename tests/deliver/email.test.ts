@@ -1,0 +1,60 @@
+import { Resend } from "resend";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { EmailDeliverer } from "../../src/deliver/email.js";
+import { DIGEST } from "../helpers/digest.js";
+
+vi.mock("node:timers/promises", () => ({ setTimeout: async () => {} }));
+
+const ADDRESSES = { from: "Daily Brief <brief@example.com>", to: "reader@example.com" };
+
+const accepted = () => Response.json({ id: "email-id" });
+const refused = (message: string) =>
+    Response.json({ name: "validation_error", statusCode: 403, message }, { status: 403 });
+
+/** The real SDK with only the network replaced. */
+const network = vi.fn<typeof fetch>();
+const deliver = () => new EmailDeliverer(new Resend("re_test"), ADDRESSES).deliver(DIGEST);
+const request = (call: number) => network.mock.calls[call]?.[1];
+const idempotencyKey = (call: number) => new Headers(request(call)?.headers).get("idempotency-key");
+
+beforeEach(() => {
+    network.mockReset();
+    vi.stubGlobal("fetch", network);
+});
+
+describe("EmailDeliverer", () => {
+    it("sends both versions of the digest, marked as important", async () => {
+        network.mockImplementation(async () => accepted());
+        await deliver();
+
+        expect(network).toHaveBeenCalledOnce();
+        expect(JSON.parse(String(request(0)?.body))).toMatchObject({
+            from: ADDRESSES.from,
+            to: ADDRESSES.to,
+            subject: DIGEST.subject,
+            text: DIGEST.text,
+            html: DIGEST.html,
+            headers: { Importance: "high", "X-Priority": "1" },
+        });
+    });
+
+    it("retries with the same idempotency key, so only one copy can arrive", async () => {
+        network.mockRejectedValueOnce(new Error("network down")).mockResolvedValueOnce(accepted());
+        await deliver();
+
+        expect(network).toHaveBeenCalledTimes(2);
+        expect(idempotencyKey(0)).toMatch(/^[0-9a-f-]{36}$/);
+        expect(idempotencyKey(1)).toBe(idempotencyKey(0));
+    });
+
+    it("fails when Resend keeps refusing, without exposing an address", async () => {
+        network.mockImplementation(async () =>
+            refused("You can only send testing emails to your own address (me@example.com)."),
+        );
+
+        await expect(deliver()).rejects.toThrow(
+            "Could not send the email: You can only send testing emails to your own address ([address]).",
+        );
+        expect(network).toHaveBeenCalledTimes(3);
+    });
+});

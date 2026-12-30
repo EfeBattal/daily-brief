@@ -1,6 +1,7 @@
 import type { Config } from "../config.js";
 import { errorMessage } from "../errors.js";
-import { type FetchText, withRetry } from "../http.js";
+import type { FetchText } from "../http.js";
+import { withRetry } from "../retry.js";
 import type { Article } from "../types.js";
 import { parseFeed } from "./parse.js";
 import { selectRecent } from "./select.js";

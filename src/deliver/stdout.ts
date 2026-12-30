@@ -2,7 +2,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import type { Deliverer, Digest } from "../types.js";
 
-/** Prints the digest and keeps a dated copy on disk. */
+/** Prints the digest and saves the email version, to preview without sending anything. */
 export class StdoutDeliverer implements Deliverer {
     readonly name = "stdout";
     private readonly outputDir: string;
@@ -12,10 +12,10 @@ export class StdoutDeliverer implements Deliverer {
     }
 
     async deliver(digest: Digest): Promise<void> {
-        console.log(`\n${digest.markdown}\n`);
+        console.log(`\n${digest.text}\n`);
         await mkdir(this.outputDir, { recursive: true });
-        const file = path.join(this.outputDir, `${digest.date}.md`);
-        await writeFile(file, digest.markdown, "utf-8");
+        const file = path.join(this.outputDir, `${digest.date}.html`);
+        await writeFile(file, digest.html, "utf-8");
         console.log(`[deliver] Saved ${file}`);
     }
 }

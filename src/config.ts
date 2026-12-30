@@ -11,11 +11,13 @@ const FeedSchema = z.strictObject({
 const DigestSchema = z.strictObject({
     maxStories: z.number().int().positive().default(12),
     lookbackHours: z.number().positive().default(24),
+    timezone: z.string().refine(isTimeZone, "Unknown timezone").default("UTC"),
 });
 
-const DeliverySchema = z.strictObject({
-    channel: z.enum(["stdout"]).default("stdout"),
-});
+const DeliverySchema = z.discriminatedUnion("channel", [
+    z.strictObject({ channel: z.literal("stdout") }),
+    z.strictObject({ channel: z.literal("email"), from: z.string().includes("@") }),
+]);
 
 /**
  * Objects are strict so that a misspelled setting is reported instead of ignored.
@@ -28,7 +30,7 @@ const ConfigSchema = z.strictObject({
     }),
     feeds: z.array(FeedSchema).min(1),
     digest: DigestSchema.prefault({}),
-    delivery: DeliverySchema.prefault({}),
+    delivery: DeliverySchema.default({ channel: "stdout" }),
 });
 
 export type Config = z.infer<typeof ConfigSchema>;
@@ -51,7 +53,7 @@ async function readConfigFile(path: string): Promise<string> {
         return await readFile(path, "utf-8");
     } catch (cause) {
         throw new Error(
-            `Config file not readable at "${path}". Copy config.example.yaml to config.yaml and edit it.`,
+            `Cannot read the config file at "${path}". Create it, or set CONFIG_PATH to another file.`,
             { cause },
         );
     }
@@ -64,5 +66,14 @@ function parseYaml(raw: string, path: string): unknown {
         throw new Error(`Config file at "${path}" is not valid YAML: ${errorMessage(cause)}`, {
             cause,
         });
+    }
+}
+
+function isTimeZone(name: string): boolean {
+    try {
+        new Intl.DateTimeFormat("en", { timeZone: name });
+        return true;
+    } catch {
+        return false;
     }
 }

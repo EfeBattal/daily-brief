@@ -24,10 +24,11 @@ export interface Ranking {
 
 /** A finished digest, ready for delivery. */
 export interface Digest {
-    /** Calendar date of the digest, as YYYY-MM-DD. */
+    /** Calendar date in the reader's timezone, as YYYY-MM-DD. */
     date: string;
-    markdown: string;
-    storyCount: number;
+    subject: string;
+    text: string;
+    html: string;
 }
 
 /** A place a digest can be sent. */

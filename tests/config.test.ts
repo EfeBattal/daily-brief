@@ -22,19 +22,19 @@ describe("loadConfig", () => {
     it("fills in every default when optional sections are absent", async () => {
         const config = await loadConfig(await configFile(MINIMAL));
 
-        expect(config.digest).toEqual({ maxStories: 12, lookbackHours: 24 });
+        expect(config.digest).toEqual({ maxStories: 12, lookbackHours: 24, timezone: "UTC" });
         expect(config.delivery).toEqual({ channel: "stdout" });
     });
 
     it("merges a partial section with the remaining defaults", async () => {
         const config = await loadConfig(await configFile(`${MINIMAL}digest:\n  maxStories: 5\n`));
 
-        expect(config.digest).toEqual({ maxStories: 5, lookbackHours: 24 });
+        expect(config.digest).toEqual({ maxStories: 5, lookbackHours: 24, timezone: "UTC" });
     });
 
     it("explains how to fix a missing file, naming the path", async () => {
         await expect(loadConfig("/no/such/config.yaml")).rejects.toThrow(
-            /"\/no\/such\/config\.yaml".*Copy config\.example\.yaml/,
+            /"\/no\/such\/config\.yaml"\. Create it/,
         );
     });
 
@@ -54,12 +54,16 @@ describe("loadConfig", () => {
         ["a non-web feed URL", MINIMAL.replace("https://", "file://"), /feeds\.0\.url: /],
         ["missing interests", MINIMAL.replace(/ {2}interests.*/, "  {}"), /profile\.interests: /],
         ["a misspelled setting", `${MINIMAL}digest:\n  maxStoris: 5\n`, /digest: .*maxStoris/],
+        ["an unknown timezone", `${MINIMAL}digest:\n  timezone: Mars/Base\n`, /digest\.timezone: /],
+        ["email without a sender", `${MINIMAL}delivery:\n  channel: email\n`, /delivery\.from: /],
+        ["an unknown channel", `${MINIMAL}delivery:\n  channel: fax\n`, /delivery\.channel: /],
         ["an empty file", "", /\(root\): /],
     ])("rejects %s and names the offending field", async (_case, contents, message) => {
         await expect(loadConfig(await configFile(contents))).rejects.toThrow(message);
     });
 
-    it("accepts the example config shipped with the project", async () => {
-        await expect(loadConfig("config.example.yaml")).resolves.toBeDefined();
+    it("accepts the config shipped with the project", async () => {
+        const config = await loadConfig("config.yaml");
+        expect(config.delivery.channel).toBe("email");
     });
 });
