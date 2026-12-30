@@ -1,4 +1,8 @@
+import { truncate } from "../text.js";
 import type { Article } from "../types.js";
+
+/** Some feeds put whole articles in the description, and every character is paid for. */
+const MAX_DESCRIPTION = 500;
 
 export const SYSTEM_PROMPT = `You are the editor of a personal daily news briefing.
 Score every story from 0 to 10 for how much this reader would want to see it this morning.
@@ -22,7 +26,7 @@ export function buildPrompt(articles: Article[], interests: string): string {
             id: index + 1,
             source: article.source,
             title: article.title,
-            description: article.snippet,
+            description: article.description && truncate(article.description, MAX_DESCRIPTION),
         }),
     );
     return `<interests>\n${interests}\n</interests>\n\n<stories>\n${stories.join("\n")}\n</stories>`;

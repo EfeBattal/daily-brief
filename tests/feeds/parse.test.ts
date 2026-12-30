@@ -1,0 +1,78 @@
+import { describe, expect, it } from "vitest";
+import { cleanDescription, parseFeed, parseItemDate } from "../../src/feeds/parse.js";
+import { fixture } from "../helpers/fixtures.js";
+
+describe("parseFeed", () => {
+    it("reads an RSS feed, without the metadata hnrss puts in descriptions", async () => {
+        expect(await parseFeed(await fixture("hnrss.xml"), "Hacker News")).toEqual([
+            {
+                source: "Hacker News",
+                title: "A tiny & fast RTOS",
+                url: "https://example.com/rtos",
+                publishedAt: new Date("2026-07-09T10:00:00Z"),
+                description: undefined,
+            },
+            {
+                source: "Hacker News",
+                title: "Ask HN: Which debugger do you use?",
+                url: "https://news.ycombinator.com/item?id=2",
+                publishedAt: new Date("2026-07-09T09:00:00Z"),
+                description: "Looking for something that works with RISC-V.",
+            },
+        ]);
+    });
+
+    it("reads an Atom feed, skipping entries without a title, link or date", async () => {
+        const articles = await parseFeed(await fixture("atom.xml"), "Atom");
+
+        expect(articles).toHaveLength(1);
+        expect(articles[0]).toMatchObject({
+            title: "Complete entry",
+            url: "https://example.com/complete",
+            description: "Has everything.",
+        });
+    });
+
+    it.each([
+        ["an HTML page", "<html><body>Sign in</body></html>"],
+        ["a feed that was cut off", '<rss version="2.0"><channel><item>'],
+        ["nothing", ""],
+    ])("rejects %s", async (_case, body) => {
+        await expect(parseFeed(body, "Broken")).rejects.toThrow();
+    });
+});
+
+describe("parseItemDate", () => {
+    it("prefers isoDate when both fields are present", () => {
+        const result = parseItemDate({
+            isoDate: "2026-07-09T08:00:00Z",
+            pubDate: "Wed, 08 Jul 2026 08:00:00 GMT",
+        });
+        expect(result?.toISOString()).toBe("2026-07-09T08:00:00.000Z");
+    });
+
+    it("uses pubDate when isoDate is absent", () => {
+        const result = parseItemDate({ pubDate: "Wed, 08 Jul 2026 08:00:00 GMT" });
+        expect(result?.toISOString()).toBe("2026-07-08T08:00:00.000Z");
+    });
+
+    it("returns null when both fields are garbage", () => {
+        expect(parseItemDate({ isoDate: "not a date", pubDate: "nor this" })).toBeNull();
+    });
+
+    it("returns null when both fields are absent", () => {
+        expect(parseItemDate({})).toBeNull();
+    });
+});
+
+describe("cleanDescription", () => {
+    it("puts a description that spans several lines on one", () => {
+        expect(cleanDescription("  First line.\n\n  Second line. ")).toBe(
+            "First line. Second line.",
+        );
+    });
+
+    it("returns undefined when nothing is left", () => {
+        expect(cleanDescription("Points: 10\n# Comments: 3")).toBeUndefined();
+    });
+});

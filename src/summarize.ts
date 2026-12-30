@@ -18,6 +18,6 @@ export function renderDigestMarkdown(articles: RankedArticle[], date: string): s
 
 function renderArticle(article: RankedArticle): string {
     const meta = `*${article.source} — ${article.publishedAt.toISOString()}*`;
-    const body = article.snippet ? `\n\n${article.snippet}` : "";
+    const body = article.description ? `\n\n${article.description}` : "";
     return `## ${article.title}\n\n${meta}${body}\n\n[Read the full story →](${article.url})`;
 }

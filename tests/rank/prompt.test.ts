@@ -5,7 +5,7 @@ import { article } from "../helpers/articles.js";
 describe("buildPrompt", () => {
     it("includes the interests and numbers the stories from 1", () => {
         const prompt = buildPrompt(
-            [article({ title: "First", snippet: "About it" }), article({ title: "Second" })],
+            [article({ title: "First", description: "About it" }), article({ title: "Second" })],
             "embedded systems",
         );
 
@@ -14,6 +14,11 @@ describe("buildPrompt", () => {
             '{"id":1,"source":"Test Feed","title":"First","description":"About it"}',
         );
         expect(prompt).toContain('{"id":2,"source":"Test Feed","title":"Second"}');
+    });
+
+    it("shortens long descriptions", () => {
+        const prompt = buildPrompt([article({ description: "word ".repeat(1000) })], "AI");
+        expect(prompt.length).toBeLessThan(700);
     });
 
     it("keeps each story on one line, so a title cannot start a line of its own", () => {

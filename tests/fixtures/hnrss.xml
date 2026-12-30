@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:dc="http://purl.org/dc/elements/1.1/">
+  <channel>
+    <title>Hacker News: Front Page</title>
+    <link>https://news.ycombinator.com/</link>
+    <description>Hacker News RSS</description>
+    <item>
+      <title><![CDATA[A tiny & fast RTOS]]></title>
+      <description><![CDATA[
+<p>Article URL: <a href="https://example.com/rtos">https://example.com/rtos</a></p>
+<p>Comments URL: <a href="https://news.ycombinator.com/item?id=1">https://news.ycombinator.com/item?id=1</a></p>
+<p>Points: 148</p>
+<p># Comments: 118</p>
+]]></description>
+      <pubDate>Thu, 09 Jul 2026 10:00:00 +0000</pubDate>
+      <link>https://example.com/rtos?utm_source=hn</link>
+    </item>
+    <item>
+      <title><![CDATA[Ask HN: Which debugger do you use?]]></title>
+      <description><![CDATA[
+<p>Looking for something that works with RISC-V.</p>
+<hr>
+<p>Comments URL: <a href="https://news.ycombinator.com/item?id=2">https://news.ycombinator.com/item?id=2</a></p>
+<p>Points: 120</p>
+<p># Comments: 40</p>
+]]></description>
+      <pubDate>Thu, 09 Jul 2026 09:00:00 +0000</pubDate>
+      <link>https://news.ycombinator.com/item?id=2</link>
+    </item>
+  </channel>
+</rss>

@@ -6,8 +6,8 @@ export interface Article {
     /** Normalized URL, which doubles as the deduplication key. */
     url: string;
     publishedAt: Date;
-    /** Short description from the feed, when the feed provides one. */
-    snippet?: string;
+    /** What the story is about, in the publisher's words, when they provide it. */
+    description?: string | undefined;
 }
 
 /** An article with its place in the digest decided. */
