@@ -1,36 +1,31 @@
-/**
- * This file contains type definitions for the project.
- * Article: A single news article collected from the internet.
- * RankedArticle: Extends Article and takes this form once it is ranked by the model.
- * Digest: Fully written digest ready for delivery to the user.
- * Deliverer: A delivery channel that can be used to deliver digests to the user.
- */
-
 /** A single news article collected from a feed. */
 export interface Article {
+    /** Name of the feed it came from, as written in the config. */
     source: string;
     title: string;
+    /** Normalized URL, which doubles as the deduplication key. */
     url: string;
     publishedAt: Date;
+    /** Short description from the feed, when the feed provides one. */
     snippet?: string;
 }
 
-/** An article after relevance ranking. */
+/** An article with its place in the digest decided. */
 export interface RankedArticle extends Article {
+    /** Relevance from 0 to 10. Zero when the story was not scored. */
     score: number;
-    reason?: string;
 }
 
-/** A fully written digest, ready for delivery. */
+/** A finished digest, ready for delivery. */
 export interface Digest {
+    /** Calendar date of the digest, as YYYY-MM-DD. */
     date: string;
     markdown: string;
     storyCount: number;
 }
 
-/** A delivery channel. Email, Telegram, stdout — anything implementing this. */
+/** A place a digest can be sent. */
 export interface Deliverer {
-  name: string;
-  deliver(digest: Digest): Promise<void>;
+    readonly name: string;
+    deliver(digest: Digest): Promise<void>;
 }
-

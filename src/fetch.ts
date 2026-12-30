@@ -1,6 +1,6 @@
 import Parser from "rss-parser";
-import type {Article} from "./types.js";
-import type {Config} from "./config.js";
+import type { Config } from "./config.js";
+import type { Article } from "./types.js";
 
 const parser = new Parser({
     timeout: 15_000,
@@ -11,14 +11,14 @@ const parser = new Parser({
 
 /** Query params that make otherwise-identical URLs look different. */
 const TRACKING_PARAMS = new Set([
-  "utm_source",
-  "utm_medium",
-  "utm_campaign",
-  "utm_term",
-  "utm_content",
-  "fbclid",
-  "gclid",
-  "ref",
+    "utm_source",
+    "utm_medium",
+    "utm_campaign",
+    "utm_term",
+    "utm_content",
+    "fbclid",
+    "gclid",
+    "ref",
 ]);
 
 /**
@@ -27,7 +27,7 @@ const TRACKING_PARAMS = new Set([
  * Returns null if the URL is unparseable.
  */
 export function normalizeUrl(raw: string): string | null {
-    let u : URL;
+    let u: URL;
     try {
         u = new URL(raw);
     } catch {
@@ -36,22 +36,19 @@ export function normalizeUrl(raw: string): string | null {
     u.hash = "";
     u.hostname = u.hostname.toLowerCase();
     for (const key of [...u.searchParams.keys()]) {
-        if(TRACKING_PARAMS.has(key.toLowerCase())) u.searchParams.delete(key);
+        if (TRACKING_PARAMS.has(key.toLowerCase())) u.searchParams.delete(key);
     }
     let s = u.toString();
-    if(s.endsWith("/")) s = s.slice(0, -1);
+    if (s.endsWith("/")) s = s.slice(0, -1);
     return s;
 }
 
 /** Parse a feed item's publication date. Prefers isoDate, falls back to pubDate. */
-export function parseItemDate(item: {
-    isoDate?: string;
-    pubDate?: string;
-}): Date | null {
+export function parseItemDate(item: { isoDate?: string; pubDate?: string }): Date | null {
     for (const candidate of [item.isoDate, item.pubDate]) {
-        if(!candidate) continue;
-        const d = new Date(candidate)
-        if(!Number.isNaN(d.getTime())) return d;
+        if (!candidate) continue;
+        const d = new Date(candidate);
+        if (!Number.isNaN(d.getTime())) return d;
     }
     return null;
 }
@@ -64,7 +61,7 @@ export function dedupeAndFilter(
     articles: Article[],
     lookbackHours: number,
     now: Date = new Date(),
-) : Article[] {
+): Article[] {
     const cutoff = now.getTime() - lookbackHours * 60 * 60 * 1000;
     const maxFuture = now.getTime() + 60 * 60 * 1000;
     const seen = new Set<string>();
@@ -85,7 +82,7 @@ export function dedupeAndFilter(
  * Fetch every configured feed concurrently. A failing feed is logged and
  * skipped — one dead feed must never kill the morning run.
  */
-export async function fetchAllFeeds(config: Config) : Promise<Article[]> {
+export async function fetchAllFeeds(config: Config): Promise<Article[]> {
     const results = await Promise.allSettled(
         config.feeds.map(async (feed) => {
             const parsed = await parser.parseURL(feed.url);
@@ -94,7 +91,7 @@ export async function fetchAllFeeds(config: Config) : Promise<Article[]> {
                 const url = item.link ? normalizeUrl(item.link) : null;
                 const date = parseItemDate(item);
                 const title = item.title?.trim();
-                if(!url || !title || !date) continue;
+                if (!url || !title || !date) continue;
                 articles.push({
                     source: feed.name,
                     title,
@@ -108,9 +105,9 @@ export async function fetchAllFeeds(config: Config) : Promise<Article[]> {
     );
 
     const all: Article[] = [];
-    results.forEach((r,i) => {
-        const feedName = config.feeds[i]?.name ?? 'feed #${i}';
-        if(r.status === "fulfilled") {
+    results.forEach((r, i) => {
+        const feedName = config.feeds[i]?.name ?? `feed #${i}`;
+        if (r.status === "fulfilled") {
             console.log(`[fetch] ${feedName}: ${r.value.length} items`);
             all.push(...r.value);
         } else {
@@ -122,5 +119,5 @@ export async function fetchAllFeeds(config: Config) : Promise<Article[]> {
     console.log(
         `[fetch] ${all.length} items → ${filtered.length} after dedupe + ${config.digest.lookbackHours}h filter`,
     );
-  return filtered;
+    return filtered;
 }

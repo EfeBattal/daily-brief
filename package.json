@@ -3,15 +3,20 @@
   "version": "0.1.0",
   "description": "AI-powered daily news agent: fetches, ranks, and summarizes news into a personalized briefing.",
   "scripts": {
-    "dev": "tsx src/index.ts",
-    "typecheck": "tsc --noEmit"
+    "dev": "tsx --env-file-if-exists=.env src/index.ts",
+    "typecheck": "tsc",
+    "lint": "biome check .",
+    "format": "biome check --write .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "check": "npm run lint && npm run typecheck && npm test"
   },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/EfeBattal/daily-brief.git"
   },
   "keywords": [],
-  "author": "Efe Battal battalc.efe@gmail.com",
+  "author": "Efe Battal <battalc.efe@gmail.com>",
   "license": "MIT",
   "type": "module",
   "bugs": {
@@ -19,16 +24,19 @@
   },
   "homepage": "https://github.com/EfeBattal/daily-brief#readme",
   "engines": {
-    "node": ">=20"
+    "node": ">=22.9"
   },
   "devDependencies": {
+    "@biomejs/biome": "^2.6.12",
     "@types/node": "^26.1.1",
     "tsx": "^4.23.1",
-    "typescript": "^7.0.2"
+    "typescript": "^7.0.2",
+    "vitest": "^4.1.10"
   },
   "dependencies": {
     "rss-parser": "^3.13.0",
     "yaml": "^2.9.0",
     "zod": "^4.4.3"
-  }
+  },
+  "private": true
 }

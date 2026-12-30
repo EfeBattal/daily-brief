@@ -1,5 +1,5 @@
 node_modules/
-dist/
 out/
 config.yaml
 .env
+.DS_Store
