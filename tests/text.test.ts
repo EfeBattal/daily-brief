@@ -19,4 +19,8 @@ describe("truncate", () => {
     it("cuts inside a word only when there is no space to cut at", () => {
         expect(truncate("abcdefghij", 5)).toBe("abcd…");
     });
+
+    it("never leaves half an emoji behind", () => {
+        expect(truncate("🚀🚀🚀", 4)).toBe("🚀…");
+    });
 });

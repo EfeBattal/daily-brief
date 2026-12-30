@@ -27,6 +27,8 @@ export function createClaudeScorer(client: Anthropic, interests: string): ScoreA
             {
                 model: MODEL,
                 max_tokens: MAX_OUTPUT_TOKENS,
+                // On by default, and it would compete with the scores for the same tokens.
+                thinking: { type: "disabled" },
                 system: SYSTEM_PROMPT,
                 messages: [{ role: "user", content: buildPrompt(articles, interests) }],
                 output_config: { format: zodOutputFormat(ScoresSchema) },

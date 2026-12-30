@@ -4,6 +4,7 @@ export default defineConfig({
     test: {
         include: ["tests/**/*.test.ts"],
         restoreMocks: true,
+        unstubGlobals: true,
         silent: "passed-only",
     },
 });

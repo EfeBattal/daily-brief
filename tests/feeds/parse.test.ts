@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cleanDescription, parseFeed, parseItemDate } from "../../src/feeds/parse.js";
+import { cleanDescription, cleanTitle, parseFeed, parseItemDate } from "../../src/feeds/parse.js";
 import { fixture } from "../helpers/fixtures.js";
 
 describe("parseFeed", () => {
@@ -8,7 +8,7 @@ describe("parseFeed", () => {
             {
                 source: "Hacker News",
                 title: "A tiny & fast RTOS",
-                url: "https://example.com/rtos",
+                url: "https://example.com/rtos?utm_source=hn",
                 publishedAt: new Date("2026-07-09T10:00:00Z"),
                 description: undefined,
             },
@@ -39,6 +39,20 @@ describe("parseFeed", () => {
         ["nothing", ""],
     ])("rejects %s", async (_case, body) => {
         await expect(parseFeed(body, "Broken")).rejects.toThrow();
+    });
+});
+
+describe("cleanTitle", () => {
+    it.each([
+        ["AT&amp;T&#8217;s <em>new</em> plan", "AT&T’s new plan"],
+        ["Why Vec<T> beats <ul> & friends", "Why Vec<T> beats <ul> & friends"],
+        ["  Two\n lines ", "Two lines"],
+    ])("reads %j as %j", (raw, expected) => {
+        expect(cleanTitle(raw)).toBe(expected);
+    });
+
+    it.each([undefined, { div: ["nested"] }])("treats %j as no title", (raw) => {
+        expect(cleanTitle(raw)).toBe("");
     });
 });
 

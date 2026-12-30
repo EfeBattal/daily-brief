@@ -37,19 +37,28 @@ async function readText(
     contentType: string,
     maxBytes: number,
 ): Promise<string> {
-    const decoder = createDecoder(contentType);
-    let text = "";
+    const chunks: Uint8Array[] = [];
     let bytesRead = 0;
     for await (const chunk of response.body ?? []) {
-        text += decoder.decode(chunk.subarray(0, maxBytes - bytesRead), { stream: true });
+        chunks.push(chunk);
         bytesRead += chunk.length;
         if (bytesRead >= maxBytes) break;
     }
-    return text + decoder.decode();
+    const body = Buffer.concat(chunks).subarray(0, maxBytes);
+    return createDecoder(findCharset(contentType, body)).decode(body);
 }
 
-function createDecoder(contentType: string): TextDecoder {
-    const charset = /charset="?([^\s;"]+)/i.exec(contentType)?.[1];
+/** The charset from the header, or else the one an XML or HTML document declares itself. */
+function findCharset(contentType: string, body: Buffer): string | undefined {
+    const start = body.toString("latin1", 0, 1024);
+    return (
+        /charset="?([^\s;"]+)/i.exec(contentType)?.[1] ??
+        /^\s*<\?xml[^>]+encoding=["']([^"']+)/i.exec(start)?.[1] ??
+        /<meta[^>]+charset=["']?([^\s"'/>]+)/i.exec(start)?.[1]
+    );
+}
+
+function createDecoder(charset: string | undefined): TextDecoder {
     try {
         return new TextDecoder(charset);
     } catch {

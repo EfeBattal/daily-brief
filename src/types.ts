@@ -3,7 +3,7 @@ export interface Article {
     /** Name of the feed it came from, as written in the config. */
     source: string;
     title: string;
-    /** Normalized URL, which doubles as the deduplication key. */
+    /** The link as published, always http or https. */
     url: string;
     publishedAt: Date;
     /** What the story is about, in the publisher's words, when they provide it. */

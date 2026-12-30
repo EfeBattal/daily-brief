@@ -1,4 +1,5 @@
 import type { Article } from "../types.js";
+import { dedupeKey } from "./url.js";
 
 const HOUR_MS = 60 * 60 * 1000;
 
@@ -6,7 +7,7 @@ const HOUR_MS = 60 * 60 * 1000;
 const CLOCK_SKEW_MS = HOUR_MS;
 
 /**
- * Keep articles published within the lookback window, one per URL. The first occurrence
+ * Keep articles published within the lookback window, one per page. The first occurrence
  * wins, so feeds listed earlier in the config take precedence.
  */
 export function selectRecent(articles: Article[], lookbackHours: number, now: Date): Article[] {
@@ -16,8 +17,9 @@ export function selectRecent(articles: Article[], lookbackHours: number, now: Da
 
     return articles.filter(({ url, publishedAt }) => {
         const time = publishedAt.getTime();
-        if (time < oldest || time > newest || seen.has(url)) return false;
-        seen.add(url);
+        const key = dedupeKey(url);
+        if (time < oldest || time > newest || seen.has(key)) return false;
+        seen.add(key);
         return true;
     });
 }

@@ -9,6 +9,11 @@
     <content type="html">&lt;p&gt;The whole article.&lt;/p&gt;</content>
   </entry>
   <entry>
+    <title type="xhtml"><div xmlns="http://www.w3.org/1999/xhtml">Nested title</div></title>
+    <link href="https://example.com/nested"/>
+    <published>2026-07-09T08:00:00Z</published>
+  </entry>
+  <entry>
     <title>No date</title>
     <link href="https://example.com/undated"/>
   </entry>

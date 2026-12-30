@@ -6,9 +6,9 @@ const published = (iso: string) =>
     article({ url: `https://example.com/${iso}`, publishedAt: new Date(iso) });
 
 describe("selectRecent", () => {
-    it("removes duplicate URLs, keeping the first one seen", () => {
-        const first = article({ source: "Feed1" });
-        const second = article({ source: "Feed2" });
+    it("keeps the first of several links to the same page, exactly as published", () => {
+        const first = article({ source: "Feed1", url: "https://example.com/a/?utm_source=rss" });
+        const second = article({ source: "Feed2", url: "https://example.com/a" });
 
         expect(selectRecent([first, second], 24, NOW)).toEqual([first]);
     });

@@ -1,7 +1,7 @@
 {
   "name": "daily-brief",
-  "version": "0.1.0",
-  "description": "AI-powered daily news agent: fetches, ranks, and summarizes news into a personalized briefing.",
+  "version": "1.0.0",
+  "description": "A personal news editor: ranks RSS stories against your interests with Claude and emails the best ones every morning.",
   "scripts": {
     "start": "tsx --env-file-if-exists=.env src/index.ts",
     "preview": "tsx --env-file-if-exists=.env src/index.ts --preview",

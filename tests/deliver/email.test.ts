@@ -38,6 +38,13 @@ describe("EmailDeliverer", () => {
         });
     });
 
+    it("gives every attempt a time limit", async () => {
+        network.mockImplementation(async () => accepted());
+        await deliver();
+
+        expect(request(0)?.signal).toBeInstanceOf(AbortSignal);
+    });
+
     it("retries with the same idempotency key, so only one copy can arrive", async () => {
         network.mockRejectedValueOnce(new Error("network down")).mockResolvedValueOnce(accepted());
         await deliver();

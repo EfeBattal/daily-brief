@@ -45,14 +45,28 @@ describe("fetchText", () => {
         expect(await fetchText(url, LIMITS)).toHaveLength(LIMITS.maxBytes);
     });
 
-    it("decodes the charset the server declares", async () => {
+    it.each([
+        ["the header", "text/html; charset=iso-8859-1", "café"],
+        ["an XML declaration", "text/xml", '<?xml version="1.0" encoding="ISO-8859-1"?>café'],
+        ["a meta tag", "text/html", '<head><meta charset="windows-1252"></head>café'],
+    ])("decodes the charset given in %s", async (_case, contentType, body) => {
         const url = await serve((_req, res) =>
-            res
-                .writeHead(200, { "content-type": "text/html; charset=iso-8859-1" })
-                .end(Buffer.from("café", "latin1")),
+            res.writeHead(200, { "content-type": contentType }).end(Buffer.from(body, "latin1")),
         );
-        expect(await fetchText(url, LIMITS)).toBe("café");
+        expect(await fetchText(url, LIMITS)).toBe(body);
     });
+
+    it.each(["text/plain", "text/plain; charset=made-up"])(
+        "reads %s as UTF-8, even when a character arrives in two parts",
+        async (contentType) => {
+            const [first, second] = [Buffer.from([0xc3]), Buffer.from([0xa9])];
+            const url = await serve((_req, res) => {
+                res.writeHead(200, { "content-type": contentType }).write(first);
+                setTimeout(() => res.end(second), 20);
+            });
+            expect(await fetchText(url, LIMITS)).toBe("é");
+        },
+    );
 
     it("closes the connection when a server never answers", async () => {
         const closed = Promise.withResolvers<void>();

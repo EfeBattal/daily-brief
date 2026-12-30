@@ -22,8 +22,10 @@ export async function runDailyBrief(
 ): Promise<void> {
     const { articles, failedFeeds } = await loadFeeds(feeds, digest.lookbackHours, now, fetchText);
     if (articles.length === 0) {
-        console.warn("[main] No new stories, so there is no digest today");
-        return;
+        // Fails the run, so that a missing digest is always reported and never a mystery.
+        const failures =
+            failedFeeds.length > 0 ? ` (could not load: ${failedFeeds.join(", ")})` : "";
+        throw new Error(`There are no recent stories to send${failures}`);
     }
 
     const ranking = await rankArticles(articles, digest.maxStories, scoreArticles);

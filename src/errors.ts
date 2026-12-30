@@ -1,4 +1,5 @@
-/** Readable text for anything that can be thrown. */
+/** Readable text for anything that can be thrown, including what caused it. */
 export function errorMessage(error: unknown): string {
-    return error instanceof Error ? error.message : String(error);
+    if (!(error instanceof Error)) return String(error);
+    return error.cause ? `${error.message}: ${errorMessage(error.cause)}` : error.message;
 }

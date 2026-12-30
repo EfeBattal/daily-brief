@@ -80,12 +80,13 @@ describe("renderDigest", () => {
     it("tells the reader when ranking or a feed failed", () => {
         const { text, html } = render({
             ranking: { order: "recency", articles: [rankedArticle()] },
-            failedFeeds: ["Hacker News", "Ars Technica"],
+            failedFeeds: ["Hacker News", "R&D"],
         });
 
         for (const version of [text, html]) {
             expect(version).toContain("Ranking was unavailable today");
-            expect(version).toContain("Could not load: Hacker News, Ars Technica.");
+            expect(version).toContain("Could not load: Hacker News, R&");
         }
+        expect(html).toContain("R&amp;D.");
     });
 });

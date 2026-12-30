@@ -20,7 +20,7 @@ flowchart LR
 
 | Stage    | Module         | What it does                                                                   |
 | -------- | -------------- | ------------------------------------------------------------------------------ |
-| Load     | `src/feeds`    | Fetches every feed at once, normalizes links, and keeps the last day's stories |
+| Load     | `src/feeds`    | Fetches every feed at once, drops duplicates, and keeps the last day's stories |
 | Rank     | `src/rank`     | Scores up to 100 stories in one request and keeps the best                     |
 | Describe | `src/describe` | Reads the summary a page publishes about itself, when the feed has none        |
 | Render   | `src/render`   | Builds the HTML and plain text versions                                        |
@@ -81,7 +81,7 @@ invented. Unknown numbers are ignored and scores are clamped.
 
 **Something always arrives.** If ranking fails, the digest goes out newest first and says so. If
 a feed fails, the rest still run and the email names the missing one. Only when there is nothing
-to send, or no way to send it, does the run fail, and then GitHub reports it.
+to send, or no way to send it, does the run fail, and then GitHub emails you about it.
 
 **The network is passed in.** Every stage takes what it needs as arguments, including the clock.
 The tests run the whole pipeline without network access, and the Claude and Resend tests use the

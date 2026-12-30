@@ -1,26 +1,37 @@
 /** Query params that say where a click came from, never which page to show. */
-const TRACKING_PARAMS = new Set(["fbclid", "gclid", "ref"]);
+const TRACKING_PARAMS = new Set(["fbclid", "gclid"]);
 const TRACKING_PREFIX = "utm_";
 
-/**
- * Reduce a URL to one canonical form, so that the same page always compares equal:
- * no fragment, no known tracking params, no trailing slash.
- *
- * Unknown params are kept. Missing a tracking param costs a visible duplicate, but
- * dropping a real one would silently merge two different pages.
- *
- * Returns null for anything that is not a web address.
- */
-export function normalizeUrl(raw: string): string | null {
-    const url = URL.parse(raw);
-    if (!url || !["http:", "https:"].includes(url.protocol)) return null;
+/** Some single-page sites keep the page itself in the fragment, as in "#/topic" or "#!topic". */
+const ROUTE_FRAGMENT = /^#[!/]/;
 
-    url.hash = "";
+/** An absolute http or https address, or null for anything else. */
+export function parseWebUrl(raw: string): string | null {
+    const url = URL.parse(raw);
+    return url && ["http:", "https:"].includes(url.protocol) ? url.href : null;
+}
+
+/**
+ * Reduce a web address to a form that is equal for every link to the same page. It is only
+ * for comparing. The reader gets the original link, which is the one known to work.
+ *
+ * Unknown params are kept. Missing a tracking param costs a visible duplicate, but dropping
+ * a real one would silently merge two different pages.
+ */
+export function dedupeKey(webUrl: string): string {
+    const url = new URL(webUrl);
     for (const key of [...url.searchParams.keys()]) {
         const name = key.toLowerCase();
         if (TRACKING_PARAMS.has(name) || name.startsWith(TRACKING_PREFIX)) {
             url.searchParams.delete(key);
         }
     }
-    return url.search ? url.href : url.href.replace(/[/?]+$/, "");
+    const fragment = ROUTE_FRAGMENT.test(url.hash) ? url.hash : "";
+    return url.origin + dropTrailingSlashes(url.pathname) + url.search + fragment;
+}
+
+function dropTrailingSlashes(path: string): string {
+    let end = path.length;
+    while (path[end - 1] === "/") end--;
+    return path.slice(0, end);
 }
