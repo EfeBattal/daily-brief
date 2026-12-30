@@ -25,8 +25,11 @@ export interface Digest {
     html: string;
 }
 
+/** "duplicate" means that today's digest had already been sent, so nothing was. */
+export type DeliveryOutcome = "delivered" | "duplicate";
+
 /** A place a digest can be sent. */
 export interface Deliverer {
     readonly name: string;
-    deliver(digest: Digest): Promise<void>;
+    deliver(digest: Digest): Promise<DeliveryOutcome>;
 }

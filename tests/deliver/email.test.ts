@@ -6,6 +6,7 @@ import { DIGEST } from "../helpers/digest.js";
 vi.mock("node:timers/promises", () => ({ setTimeout: async () => {} }));
 
 const ADDRESSES = { from: "Daily Brief <brief@example.com>", to: "reader@example.com" };
+const ALREADY_SENT = { name: "invalid_idempotent_request", statusCode: 409, message: "Key reused" };
 
 const accepted = () => Response.json({ id: "email-id" });
 const refused = (message: string) =>
@@ -13,7 +14,8 @@ const refused = (message: string) =>
 
 /** The real SDK with only the network replaced. */
 const network = vi.fn<typeof fetch>();
-const deliver = () => new EmailDeliverer(new Resend("re_test"), ADDRESSES).deliver(DIGEST);
+const deliver = (onceADay = false) =>
+    new EmailDeliverer(new Resend("re_test"), { ...ADDRESSES, onceADay }).deliver(DIGEST);
 const request = (call: number) => network.mock.calls[call]?.[1];
 const idempotencyKey = (call: number) => new Headers(request(call)?.headers).get("idempotency-key");
 
@@ -52,6 +54,20 @@ describe("EmailDeliverer", () => {
         expect(network).toHaveBeenCalledTimes(2);
         expect(idempotencyKey(0)).toMatch(/^[0-9a-f-]{36}$/);
         expect(idempotencyKey(1)).toBe(idempotencyKey(0));
+    });
+
+    it("uses the date as the key when it may only send once a day", async () => {
+        network.mockImplementation(async () => accepted());
+
+        await expect(deliver(true)).resolves.toBe("delivered");
+        expect(idempotencyKey(0)).toBe("daily-brief/2026-07-09");
+    });
+
+    it("reports a duplicate, without retrying, when today's digest was already sent", async () => {
+        network.mockImplementation(async () => Response.json(ALREADY_SENT, { status: 409 }));
+
+        await expect(deliver(true)).resolves.toBe("duplicate");
+        expect(network).toHaveBeenCalledOnce();
     });
 
     it("fails when Resend keeps refusing, without exposing an address", async () => {

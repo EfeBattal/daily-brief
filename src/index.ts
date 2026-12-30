@@ -8,14 +8,19 @@ import { fetchText } from "./http.js";
 import { createClaudeScorer } from "./rank/claude.js";
 
 async function main(): Promise<void> {
-    const { values: flags } = parseArgs({ options: { preview: { type: "boolean" } } });
+    const { values: flags } = parseArgs({
+        options: {
+            preview: { type: "boolean", default: false },
+            "once-a-day": { type: "boolean", default: false },
+        },
+    });
     const config = await loadConfig(process.env.CONFIG_PATH ?? "config.yaml");
     const delivery = flags.preview ? { channel: "stdout" as const } : config.delivery;
 
     await runDailyBrief(config, {
         fetchText,
         scoreArticles: createClaudeScorer(new Anthropic(), config.profile.interests),
-        deliverer: createDeliverer(delivery, process.env),
+        deliverer: createDeliverer(delivery, process.env, { onceADay: flags["once-a-day"] }),
         now: new Date(),
     });
 }

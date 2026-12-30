@@ -31,6 +31,11 @@ export async function runDailyBrief(
     const ranking = await rankArticles(articles, digest.maxStories, scoreArticles);
     const described = await describeArticles(ranking.articles, fetchText);
     const content = { ranking: { ...ranking, articles: described }, failedFeeds };
-    await deliverer.deliver(renderDigest({ ...content, now, timezone: digest.timezone }));
-    console.log(`[main] Delivered ${described.length} stories via ${deliverer.name}`);
+    const rendered = renderDigest({ ...content, now, timezone: digest.timezone });
+    const outcome = await deliverer.deliver(rendered);
+    console.log(
+        outcome === "delivered"
+            ? `[main] Delivered ${described.length} stories via ${deliverer.name}`
+            : `[main] The digest for ${rendered.date} was already sent, so nothing was sent now`,
+    );
 }

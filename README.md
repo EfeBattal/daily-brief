@@ -55,8 +55,11 @@ You need Node 22.12 or later, a [Claude API key](https://platform.claude.com), a
 
 6. In the **Actions** tab, enable workflows, then run **Daily brief** once to try it.
 
-The time is set in [`daily.yml`](.github/workflows/daily.yml). Two limits to know about:
+The times are set in [`daily.yml`](.github/workflows/daily.yml). Three limits to know about:
 
+- GitHub does not promise to start scheduled runs on time, or at all. The workflow therefore has
+  several start times each morning, and only the first run that happens sends the digest. For a
+  dependable time, have an outside scheduler start the workflow with `once_a_day` set to `true`.
 - Resend's shared sender, `onboarding@resend.dev`, only delivers to the address of your own
   Resend account. To send anywhere else, verify a domain with Resend and change `delivery.from`.
 - GitHub turns off schedules in a public repository after 60 days without activity. Any commit
@@ -80,9 +83,10 @@ The time is set in [`daily.yml`](.github/workflows/daily.yml). Two limits to kno
 scores. Headlines, links and descriptions always come from the publisher, so none of them can be
 invented. Unknown numbers are ignored and scores are clamped.
 
-**Something always arrives.** If ranking fails, the digest goes out newest first and says so. If
+**A failure is never silent.** If ranking fails, the digest goes out newest first and says so. If
 a feed fails, the rest still run and the email names the missing one. Only when there is nothing
-to send, or no way to send it, does the run fail, and then GitHub emails you about it.
+to send, or no way to send it, does the run fail, and then GitHub emails you about it. The one
+thing it cannot report is a run that GitHub never starts, which is why there are several.
 
 **The network is passed in.** Every stage takes what it needs as arguments, including the clock.
 The tests run the whole pipeline without network access, and the Claude and Resend tests use the

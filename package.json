@@ -1,6 +1,6 @@
 {
   "name": "daily-brief",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "A personal news editor: ranks RSS stories against your interests with Claude and emails the best ones every morning.",
   "scripts": {
     "start": "tsx --env-file-if-exists=.env src/index.ts",

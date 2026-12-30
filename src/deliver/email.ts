@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { Resend } from "resend";
 import { withRetry } from "../retry.js";
-import type { Deliverer, Digest } from "../types.js";
+import type { Deliverer, DeliveryOutcome, Digest } from "../types.js";
 
 const TIMEOUT_MS = 30_000;
 const RETRY = { attempts: 3, delayMs: 5_000 };
@@ -15,32 +15,38 @@ const HIGH_IMPORTANCE = {
 
 const EMAIL_ADDRESS = /[^\s<>()"']+@[^\s<>()"']+/g;
 
-export interface EmailAddresses {
+export interface EmailOptions {
     from: string;
     to: string;
+    /** Send at most one digest per date, however many times the program runs. */
+    onceADay: boolean;
 }
 
 /** Sends the digest through Resend, marked as important. */
 export class EmailDeliverer implements Deliverer {
     readonly name = "email";
     private readonly client: Resend;
-    private readonly addresses: EmailAddresses;
+    private readonly options: EmailOptions;
 
-    constructor(client: Resend, addresses: EmailAddresses) {
+    constructor(client: Resend, options: EmailOptions) {
         this.client = client;
-        this.addresses = addresses;
+        this.options = options;
     }
 
-    async deliver({ subject, text, html }: Digest): Promise<void> {
-        // The key lets Resend recognize a repeat, so a retry cannot send a second copy.
-        const idempotencyKey = randomUUID();
-        const email = { ...this.addresses, subject, text, html, headers: HIGH_IMPORTANCE };
+    async deliver({ date, subject, text, html }: Digest): Promise<DeliveryOutcome> {
+        const { from, to, onceADay } = this.options;
+        const email = { from, to, subject, text, html, headers: HIGH_IMPORTANCE };
+        // Resend remembers a key for 24 hours and never sends twice for it. That makes a retry
+        // safe, and a key made from the date extends the promise to every run that day.
+        const idempotencyKey = onceADay ? `daily-brief/${date}` : randomUUID();
 
-        await withRetry(async () => {
+        return withRetry(async () => {
             const signal = AbortSignal.timeout(TIMEOUT_MS);
             const { error } = await this.client.emails.send(email, { idempotencyKey, signal });
-            if (error)
-                throw new Error(`Could not send the email: ${redactAddresses(error.message)}`);
+            if (!error) return "delivered";
+            // The key was used before with other content, so an earlier run sent today's digest.
+            if (error.name === "invalid_idempotent_request") return "duplicate";
+            throw new Error(`Could not send the email: ${redactAddresses(error.message)}`);
         }, RETRY);
     }
 }

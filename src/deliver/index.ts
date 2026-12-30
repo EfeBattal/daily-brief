@@ -8,6 +8,7 @@ import { StdoutDeliverer } from "./stdout.js";
 export function createDeliverer(
     delivery: Config["delivery"],
     env: Record<string, string | undefined>,
+    { onceADay }: { onceADay: boolean },
 ): Deliverer {
     switch (delivery.channel) {
         case "stdout":
@@ -16,6 +17,7 @@ export function createDeliverer(
             return new EmailDeliverer(new Resend(requireEnv(env, "RESEND_API_KEY")), {
                 from: delivery.from,
                 to: requireEnv(env, "DIGEST_EMAIL_TO"),
+                onceADay,
             });
     }
 }

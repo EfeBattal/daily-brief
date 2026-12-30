@@ -2,14 +2,21 @@ name: Daily brief
 
 on:
   schedule:
-    # Starts early, because scheduled runs can queue for a while. Off the hour, when
-    # GitHub is busiest.
-    - cron: "41 6 * * *"
+    # GitHub can delay a scheduled run by hours or skip it without a trace, so there are
+    # several chances. The first run to happen sends the digest, and the rest send nothing.
+    - cron: "11,26,41,56 6 * * *"
+      timezone: America/Winnipeg
+    - cron: "26 7,8,10 * * *"
       timezone: America/Winnipeg
   # A new version proves itself by sending a digest.
   push:
     tags: ["v*"]
   workflow_dispatch:
+    inputs:
+      once_a_day:
+        description: Send only if today's digest has not been sent by a scheduled run
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -28,7 +35,7 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npm start
+      - run: npm start -- ${{ (github.event_name == 'schedule' || inputs.once_a_day) && '--once-a-day' || '' }}
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}

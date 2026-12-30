@@ -18,7 +18,7 @@ async function run(
     overrides: Partial<Dependencies> = {},
     config: Config = CONFIG,
 ): Promise<Digest | undefined> {
-    const deliver = vi.fn<(digest: Digest) => Promise<void>>(async () => {});
+    const deliver = vi.fn<Dependencies["deliverer"]["deliver"]>(async () => "delivered");
     const feed = await fixture("hnrss.xml");
     await runDailyBrief(config, {
         fetchText: async (url) =>
