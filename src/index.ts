@@ -1,7 +1,10 @@
+import Anthropic from "@anthropic-ai/sdk";
 import { loadConfig } from "./config.js";
 import { StdoutDeliverer } from "./deliver/stdout.js";
+import { errorMessage } from "./errors.js";
 import { fetchAllFeeds } from "./fetch.js";
-import { rankByRecency } from "./rank.js";
+import { createClaudeScorer } from "./rank/claude.js";
+import { rankArticles } from "./rank/index.js";
 import { buildDigest } from "./summarize.js";
 
 async function main(): Promise<void> {
@@ -11,11 +14,12 @@ async function main(): Promise<void> {
         console.warn("[main] No stories in the lookback window, so nothing was delivered.");
         return;
     }
-    const ranked = rankByRecency(articles, config.digest.maxStories);
-    await new StdoutDeliverer().deliver(buildDigest(ranked));
+    const scoreArticles = createClaudeScorer(new Anthropic(), config.profile.interests);
+    const ranking = await rankArticles(articles, config.digest.maxStories, scoreArticles);
+    await new StdoutDeliverer().deliver(buildDigest(ranking.articles));
 }
 
 main().catch((error: unknown) => {
-    console.error("[main] Failed:", error instanceof Error ? error.message : error);
+    console.error("[main] Failed:", errorMessage(error));
     process.exitCode = 1;
 });

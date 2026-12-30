@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { parse } from "yaml";
 import { z } from "zod";
+import { errorMessage } from "./errors.js";
 
 const FeedSchema = z.strictObject({
     name: z.string().min(1),
@@ -60,7 +61,8 @@ function parseYaml(raw: string, path: string): unknown {
     try {
         return parse(raw);
     } catch (cause) {
-        const detail = cause instanceof Error ? cause.message : String(cause);
-        throw new Error(`Config file at "${path}" is not valid YAML: ${detail}`, { cause });
+        throw new Error(`Config file at "${path}" is not valid YAML: ${errorMessage(cause)}`, {
+            cause,
+        });
     }
 }

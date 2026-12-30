@@ -16,6 +16,12 @@ export interface RankedArticle extends Article {
     score: number;
 }
 
+/** The stories chosen for a digest, and how they were ordered. */
+export interface Ranking {
+    order: "relevance" | "recency";
+    articles: RankedArticle[];
+}
+
 /** A finished digest, ready for delivery. */
 export interface Digest {
     /** Calendar date of the digest, as YYYY-MM-DD. */
