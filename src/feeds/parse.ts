@@ -9,6 +9,8 @@ const parser = new Parser();
 /** hnrss.org fills descriptions with these lines, which say nothing about the story. */
 const HNRSS_METADATA = /^(Article URL|Comments URL|Points|# Comments):.*$/gm;
 
+const LINK = /https?:\/\/\S+/g;
+
 /** Turn feed XML into articles, skipping items without a usable title, link or date. */
 export async function parseFeed(xml: string, source: string): Promise<Article[]> {
     const feed = await parser.parseString(xml);
@@ -34,7 +36,9 @@ export function parseItemDate(item: { isoDate?: string; pubDate?: string }): Dat
     return null;
 }
 
-/** The feed's own description, or undefined when it holds nothing worth reading. */
+/** The feed's own description, or undefined when it holds nothing but links. */
 export function cleanDescription(raw: string): string | undefined {
-    return collapseWhitespace(raw.replace(HNRSS_METADATA, "")) || undefined;
+    const text = collapseWhitespace(raw.replace(HNRSS_METADATA, ""));
+    const hasWords = /\p{L}/u.test(text.replace(LINK, ""));
+    return hasWords ? text : undefined;
 }

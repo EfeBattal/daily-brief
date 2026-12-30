@@ -72,7 +72,14 @@ describe("cleanDescription", () => {
         );
     });
 
-    it("returns undefined when nothing is left", () => {
-        expect(cleanDescription("Points: 10\n# Comments: 3")).toBeUndefined();
+    it("keeps links that are part of a sentence", () => {
+        expect(cleanDescription("Docs: https://example.com")).toBe("Docs: https://example.com");
     });
+
+    it.each(["Points: 10\n# Comments: 3", "https://example.com/a... https://example.com/b", " "])(
+        "returns undefined for %j, which says nothing about the story",
+        (raw) => {
+            expect(cleanDescription(raw)).toBeUndefined();
+        },
+    );
 });

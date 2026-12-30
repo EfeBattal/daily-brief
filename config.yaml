@@ -1,24 +1,24 @@
 # Everything that shapes the digest. Secrets and the recipient come from the environment.
 
 profile:
-    # Write this the way you would brief a human editor. Claude ranks stories against it.
-    interests: >
-        Embedded systems and microcontrollers, AI/ML and LLM tooling,
-        startups, game development, Canadian tech news. Less interested
-        in celebrity news and crypto price speculation.
+  # Write this the way you would brief a human editor. Claude ranks stories against it.
+  interests: >
+    Embedded systems and microcontrollers, AI/ML and LLM tooling,
+    startups, game development, Canadian tech news. Less interested
+    in celebrity news and crypto price speculation.
 
 # Any RSS or Atom feed. When two feeds carry the same link, the one listed first wins.
 feeds:
-    - name: Hacker News
-      url: https://hnrss.org/frontpage?points=100
-    - name: Ars Technica
-      url: https://feeds.arstechnica.com/arstechnica/index
+  - name: Hacker News
+    url: https://hnrss.org/frontpage?points=100
+  - name: Ars Technica
+    url: https://feeds.arstechnica.com/arstechnica/index
 
 digest:
-    maxStories: 12
-    lookbackHours: 24
-    timezone: America/Winnipeg
+  maxStories: 12
+  lookbackHours: 25 # an hour of overlap, because scheduled runs can start late
+  timezone: America/Winnipeg
 
 delivery:
-    channel: email
-    from: Daily Brief <onboarding@resend.dev>
+  channel: email
+  from: Daily Brief <onboarding@resend.dev>
