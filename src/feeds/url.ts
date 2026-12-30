@@ -12,8 +12,8 @@ export function parseWebUrl(raw: string): string | null {
 }
 
 /**
- * Reduce a web address to a form that is equal for every link to the same page. It is only
- * for comparing. The reader gets the original link, which is the one known to work.
+ * Reduce a web address to a form that comes out equal for the usual variations of a link. It
+ * is only for comparing. The reader gets the original link, which is the one known to work.
  *
  * Unknown params are kept. Missing a tracking param costs a visible duplicate, but dropping
  * a real one would silently merge two different pages.
@@ -26,6 +26,8 @@ export function dedupeKey(webUrl: string): string {
             url.searchParams.delete(key);
         }
     }
+    // Sorting also rewrites the query, so differences in encoding disappear.
+    url.searchParams.sort();
     const fragment = ROUTE_FRAGMENT.test(url.hash) ? url.hash : "";
     return url.origin + dropTrailingSlashes(url.pathname) + url.search + fragment;
 }

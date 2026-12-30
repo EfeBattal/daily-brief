@@ -16,7 +16,6 @@
     "type": "git",
     "url": "git+https://github.com/EfeBattal/daily-brief.git"
   },
-  "keywords": [],
   "author": "Efe Battal <battalc.efe@gmail.com>",
   "license": "MIT",
   "type": "module",
@@ -25,7 +24,7 @@
   },
   "homepage": "https://github.com/EfeBattal/daily-brief#readme",
   "engines": {
-    "node": ">=22.9"
+    "node": ">=22.12"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.12",

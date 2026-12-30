@@ -19,7 +19,7 @@ export const fetchText: FetchText = async (url, { accept, timeoutMs, maxBytes })
         headers: { "User-Agent": USER_AGENT, Accept: accept ?? "*/*" },
         signal: AbortSignal.timeout(timeoutMs),
     });
-    const contentType = response.headers.get("content-type") ?? "";
+    const contentType = response.headers.get("content-type")?.toLowerCase() ?? "";
     const problem = !response.ok
         ? `HTTP ${response.status}`
         : accept && !contentType.includes(accept)

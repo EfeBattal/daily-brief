@@ -10,10 +10,7 @@ const REQUEST = { accept: "text/html", timeoutMs: 10_000, maxBytes: 500_000 };
  * Fill in missing descriptions from the articles' own pages. A page that cannot be read
  * leaves its article without one, because a guess would be worse than a bare headline.
  */
-export function describeArticles<T extends Article>(
-    articles: T[],
-    fetchText: FetchText,
-): Promise<T[]> {
+export function describeArticles(articles: Article[], fetchText: FetchText): Promise<Article[]> {
     return Promise.all(
         articles.map(async (article) => {
             if (article.description) return article;

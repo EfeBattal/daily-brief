@@ -1,8 +1,7 @@
 import type Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { z } from "zod";
-import type { Article } from "../types.js";
-import type { Score } from "./order.js";
+import type { ScoreArticles } from "./order.js";
 import { buildPrompt, SYSTEM_PROMPT } from "./prompt.js";
 
 /** Scoring short snippets is simple, high-volume work, so the smallest model fits it. */
@@ -18,8 +17,6 @@ const TIMEOUT_MS = 60_000;
 const ScoresSchema = z.object({
     scores: z.array(z.object({ id: z.number(), score: z.number() })),
 });
-
-export type ScoreArticles = (articles: Article[]) => Promise<Score[]>;
 
 export function createClaudeScorer(client: Anthropic, interests: string): ScoreArticles {
     return async (articles) => {

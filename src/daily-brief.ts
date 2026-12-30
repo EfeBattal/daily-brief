@@ -2,8 +2,8 @@ import type { Config } from "./config.js";
 import { describeArticles } from "./describe/index.js";
 import { loadFeeds } from "./feeds/index.js";
 import type { FetchText } from "./http.js";
-import type { ScoreArticles } from "./rank/claude.js";
 import { rankArticles } from "./rank/index.js";
+import type { ScoreArticles } from "./rank/order.js";
 import { renderDigest } from "./render/index.js";
 import type { Deliverer } from "./types.js";
 

@@ -10,16 +10,10 @@ export interface Article {
     description?: string | undefined;
 }
 
-/** An article with its place in the digest decided. */
-export interface RankedArticle extends Article {
-    /** Relevance from 0 to 10. Zero when the story was not scored. */
-    score: number;
-}
-
 /** The stories chosen for a digest, and how they were ordered. */
 export interface Ranking {
     order: "relevance" | "recency";
-    articles: RankedArticle[];
+    articles: Article[];
 }
 
 /** A finished digest, ready for delivery. */

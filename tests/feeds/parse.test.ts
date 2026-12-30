@@ -33,6 +33,17 @@ describe("parseFeed", () => {
         });
     });
 
+    it("keeps an item whose summary holds nested XML", async () => {
+        const xml = `<rss version="2.0"><channel><item>
+            <title>Story</title><link>https://example.com/story</link>
+            <pubDate>Thu, 09 Jul 2026 10:00:00 GMT</pubDate>
+            <description>About it</description><summary><p>nested</p></summary>
+        </item></channel></rss>`;
+        expect(await parseFeed(xml, "Feed")).toMatchObject([
+            { title: "Story", description: "About it" },
+        ]);
+    });
+
     it.each([
         ["an HTML page", "<html><body>Sign in</body></html>"],
         ["a feed that was cut off", '<rss version="2.0"><channel><item>'],
@@ -45,7 +56,9 @@ describe("parseFeed", () => {
 describe("cleanTitle", () => {
     it.each([
         ["AT&amp;T&#8217;s <em>new</em> plan", "AT&T’s new plan"],
+        ["<b>Nested <i>tags</i></b>", "Nested tags"],
         ["Why Vec<T> beats <ul> & friends", "Why Vec<T> beats <ul> & friends"],
+        ["if (i<a && b>c)", "if (i<a && b>c)"],
         ["  Two\n lines ", "Two lines"],
     ])("reads %j as %j", (raw, expected) => {
         expect(cleanTitle(raw)).toBe(expected);

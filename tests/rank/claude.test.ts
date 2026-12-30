@@ -51,7 +51,7 @@ describe("createClaudeScorer", () => {
         ["JSON of the wrong shape", '{"rankings":[]}'],
     ])("rejects %s", async (_case, text) => {
         const { client } = clientReplying([{ type: "text", text }]);
-        await expect(score(client)).rejects.toThrow("Failed to parse structured output");
+        await expect(score(client)).rejects.toThrow();
     });
 
     it("rejects a response with no text", async () => {

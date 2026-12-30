@@ -31,7 +31,7 @@ and keys.
 
 ## Run your own
 
-You need Node 22.9 or later, a [Claude API key](https://platform.claude.com), and a
+You need Node 22.12 or later, a [Claude API key](https://platform.claude.com), and a
 [Resend](https://resend.com) account.
 
 1. Fork this repository and clone your fork.
@@ -44,7 +44,8 @@ You need Node 22.9 or later, a [Claude API key](https://platform.claude.com), an
     npm run preview
     ```
 
-4. In your fork, open **Settings → Secrets and variables → Actions** and add:
+4. Commit and push your changes. GitHub runs the version in your fork.
+5. In your fork, open **Settings → Secrets and variables → Actions** and add:
 
     | Secret              | Value                            |
     | ------------------- | -------------------------------- |
@@ -52,7 +53,7 @@ You need Node 22.9 or later, a [Claude API key](https://platform.claude.com), an
     | `RESEND_API_KEY`    | A Resend key with sending access |
     | `DIGEST_EMAIL_TO`   | Where to send the digest         |
 
-5. In the **Actions** tab, enable workflows, then run **Daily brief** once to try it.
+6. In the **Actions** tab, enable workflows, then run **Daily brief** once to try it.
 
 The time is set in [`daily.yml`](.github/workflows/daily.yml). Two limits to know about:
 

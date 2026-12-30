@@ -25,6 +25,12 @@ describe("dedupeKey", () => {
         expect(dedupeKey(url)).toBe("https://example.com/post");
     });
 
+    it("ignores the order and encoding of params", () => {
+        expect(dedupeKey("https://example.com/s?q=a%20b&page=2")).toBe(
+            dedupeKey("https://example.com/s?page=2&q=a+b"),
+        );
+    });
+
     it.each([
         ["other params", "https://example.com/watch?v=1", "https://example.com/watch?v=2"],
         ["a ref param", "https://example.com/f?ref=v1", "https://example.com/f?ref=v2"],

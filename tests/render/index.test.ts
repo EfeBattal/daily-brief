@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { renderDigest } from "../../src/render/index.js";
 import type { DigestContent } from "../../src/render/view.js";
-import { NOW, rankedArticle } from "../helpers/articles.js";
+import { article, NOW } from "../helpers/articles.js";
 
 function render(overrides: Partial<DigestContent> = {}) {
     return renderDigest({
-        ranking: { order: "relevance", articles: [rankedArticle()] },
+        ranking: { order: "relevance", articles: [article()] },
         failedFeeds: [],
         now: NOW,
         timezone: "America/Winnipeg",
@@ -13,8 +13,8 @@ function render(overrides: Partial<DigestContent> = {}) {
     });
 }
 
-const withArticle = (overrides: Parameters<typeof rankedArticle>[0]) =>
-    render({ ranking: { order: "relevance", articles: [rankedArticle(overrides)] } });
+const withArticle = (overrides: Parameters<typeof article>[0]) =>
+    render({ ranking: { order: "relevance", articles: [article(overrides)] } });
 
 describe("renderDigest", () => {
     it("dates the digest in the reader's timezone, not in UTC", () => {
@@ -26,7 +26,7 @@ describe("renderDigest", () => {
     });
 
     it("lists the stories in ranked order in both versions", () => {
-        const articles = [rankedArticle({ title: "Winner" }), rankedArticle({ title: "Second" })];
+        const articles = [article({ title: "Winner" }), article({ title: "Second" })];
         const { text, html } = render({ ranking: { order: "relevance", articles } });
 
         expect(text).toMatch(/1\. Winner[\s\S]*2\. Second/);
@@ -79,7 +79,7 @@ describe("renderDigest", () => {
 
     it("tells the reader when ranking or a feed failed", () => {
         const { text, html } = render({
-            ranking: { order: "recency", articles: [rankedArticle()] },
+            ranking: { order: "recency", articles: [article()] },
             failedFeeds: ["Hacker News", "R&D"],
         });
 
